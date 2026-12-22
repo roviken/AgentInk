@@ -6,6 +6,8 @@
 
 # AgentInk
 
+[AgentInk Flutter 1.0.0](https://github.com/roviken/AgentInk/releases/tag/1.0.0) 透過藍牙連接 InkFrame C3 和 C4。請參閱[桌面用戶端說明](clients/flutter/README.md)。
+
 AgentInk 是一款桌面 AI 編程助手用量監視器。Windows 用戶端讀取 Codex 和 Antigravity 的用量與狀態，通過藍牙低功耗（BLE）把畫面推送到 ESP32 驅動的 4.2 英寸黑白紅電子紙螢幕。
 
 ## 下載與使用

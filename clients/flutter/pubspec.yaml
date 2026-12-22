@@ -1,0 +1,24 @@
+name: agentink
+description: "AgentInk desktop monitor for InkFrame on Windows and macOS."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  universal_ble: ^3.5.1
+  ble_protocol:
+    path: ../../firmware/inkframe/packages/ble-protocol
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets: [logo.png]

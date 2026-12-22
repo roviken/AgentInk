@@ -6,6 +6,8 @@
 
 # AgentInk
 
+[AgentInk Flutter 1.0.0](https://github.com/roviken/AgentInk/releases/tag/1.0.0) supports InkFrame C3 and C4 over BLE. See the [desktop build guide](clients/flutter/README.md).
+
 Monitor Codex and Antigravity usage on a 4.2-inch black, white and red e-paper display. The Windows client reads usage and status on your PC and sends a 400 × 300 image to an ESP32 over Bluetooth Low Energy (BLE).
 
 ## Getting started

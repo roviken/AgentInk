@@ -37,9 +37,9 @@ internal static class AntigravityCli
                     process.Start();
                     var output=Task.Run(()=>Capture(process,process.StandardOutput));
                     var errors=Task.Run(()=>Capture(process,process.StandardError));
-                    if(!process.WaitForExit(20000)) {
+                    if(!process.WaitForExit(15000)) {
                         try {process.Kill();} catch(InvalidOperationException) { }
-                        process.WaitForExit(2000);
+                        process.WaitForExit(500);
                         return Failure("官方 CLI /quota 查询超时，请检查 CLI 登录状态及代理设置。");
                     }
                     if(!Task.WaitAll(new Task[]{output,errors},2000)) return Failure("官方 CLI 输出未能完整读取。");

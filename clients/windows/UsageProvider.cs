@@ -496,6 +496,7 @@ internal static class UsageProvider
         catch (ArgumentException) { return Failure("antigravity", "Invalid Antigravity usage file path."); }
     }
 
+#if !CODEX_ONLY
     public static string ReadAntigravityJson()
     {
         return ReadAntigravityWithFallback(AntigravitySelectionPath(), ReadAntigravityLive);
@@ -535,6 +536,7 @@ internal static class UsageProvider
             " 本机服务：" + (Value(localResult, "error") as string ?? "不可用。"));
     }
 
+#endif
     internal static string ReadAntigravityWithFallback(string path, Func<string> readLive)
     {
         var json = new JavaScriptSerializer();
