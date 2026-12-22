@@ -1,9 +1,6 @@
-name: Release
+name: Legacy EInkMonitor release
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag:

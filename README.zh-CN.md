@@ -6,20 +6,12 @@
 
 # AgentInk
 
-[AgentInk Flutter 1.0.0](https://github.com/roviken/AgentInk/releases/tag/1.0.0) 通过蓝牙连接 InkFrame C3 和 C4。详见[桌面客户端说明](clients/flutter/README.md)。
+通过蓝牙将 Codex 和 Antigravity 的用量发送到 4.2 英寸 InkFrame C3 或 C4 墨水屏。
 
-AgentInk 是一款桌面 AI 编程助手用量监视器。Windows 客户端读取 Codex 和 Antigravity 的用量与状态，通过蓝牙低功耗（BLE）把画面推送到 ESP32 驱动的 4.2 英寸黑白红墨水屏。
+## [AgentInk v1.0.0](https://github.com/roviken/AgentInk/releases/tag/v1.0.0)
 
-## 下载与使用
+- **Windows x64**　完整解压 Windows 压缩包，运行 `agentink.exe`。
+- **macOS**　下载并解压 macOS 源码包，在装有 Xcode 和 Flutter 3.50.3 的 Mac 上运行 `bash clients/flutter/build_macos.sh`。
+- **ESP32-C3**　按 [InkFrame 接线和固件指南](firmware/inkframe/README.md) 核对屏幕驱动和 Flash 容量。
 
-在 GitHub Releases 打开 [v1.1.0](RELEASE.zh-CN.md)，下载 Windows 客户端，再按主控型号选一个固件包。客户端为 Windows x64 便携版，整包解压后运行 `EInkMonitorManager.exe`。固件包包含四个烧录文件、Windows 烧录脚本及对应板型的接线说明。macOS 客户端尚未发布。
-
-## 源码导航
-
-- [Flutter 桌面版](clients/flutter/README.md) 支持 Windows 开发和 macOS 源码构建，仅连接 InkFrame C3/C4。
-
-- [Windows 客户端](clients/windows/README.zh-CN.md)：C#、WinForms 和 WebView2。在 Windows PowerShell 中进入该目录运行 `./build.ps1`，输出在 `release/`。
-- [ESP32-S3 N16R8](firmware/esp32-s3/README.zh-CN.md) 与 [ESP32-C3 MINI V1](firmware/esp32-c3/README.zh-CN.md)：按板型查看接线、源码入口和烧录说明。
-- [BLE 协议](docs/ble-protocol.zh-CN.md) 与 [v1.1.0 下载说明](RELEASE.zh-CN.md)。
-
-ESP32 固件沿用内部 `v1.5.2` 系列构建（与 `v1.0.0` 相同，无需重新烧录），串口显示旧版本标识属于预期行为。
+登录 CLI、设置刷新间隔和连接蓝牙的步骤见[桌面客户端说明](clients/flutter/README.md)。
