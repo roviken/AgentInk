@@ -318,7 +318,8 @@ internal static class AntigravityCloud
             if (!DateTimeOffset.TryParse(Text(credentials, "expires"), out expiry) || expiry <= DateTimeOffset.UtcNow.AddMinutes(2))
             {
                 string clientId, clientSecret;
-                RequireOAuthClient(out clientId, out clientSecret);
+                try { RequireOAuthClient(out clientId, out clientSecret); }
+                catch (InvalidOperationException) { throw new MissingClientException(); }
                 var response = Post(TokenUrl, Form(new Map { {"client_id",clientId}, {"client_secret",clientSecret},
                     {"grant_type","refresh_token"}, {"refresh_token",Text(credentials,"refresh")} }), "application/x-www-form-urlencoded", null, proxy);
                 var updated = TokenData(response, Text(credentials,"refresh"));
@@ -435,8 +436,11 @@ internal static class AntigravityCloud
             }
         }
     }
+    sealed class MissingClientException : Exception { }
+
     static string Friendly(Exception error, string prefix)
     {
+        if (error is MissingClientException) return "Google 云端备用查询缺少 OAuth 客户端配置，无法续期。";
         var http = error as HttpFailure;
         if (http != null) return prefix + "（HTTP " + http.Code + "）。" + (http.Code == 400 || http.Code == 401 ? "授权可能已失效，请重新登录。" : http.Code == 403 ? "请检查账号权限及该 OAuth 客户端是否获准访问。" : "请稍后重试。");
         var web = error as WebException;
