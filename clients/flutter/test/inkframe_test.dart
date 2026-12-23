@@ -66,5 +66,13 @@ void main() {
     expect(info, [0x01, 0x00, 0x30, 0x75, 0x00, 0x00]);
 
     expect(canlayMissingBlocks(Uint8List.fromList([0x05]), 4), [1, 3]);
+
+    final planes = Uint8List(30000)
+      ..[0] = 128
+      ..[15000] = 32;
+    final four = packCanlayFourColor(planes);
+    expect(four.length, 30000);
+    expect(four.first, 0x1d);
+    expect(four[15000], 0x55);
   });
 }

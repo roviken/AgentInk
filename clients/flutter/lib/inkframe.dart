@@ -49,6 +49,7 @@ typedef ScreenDevice = ({String id, String name, int? rssi});
 class InkFrame {
   RealBleImageTransport? transport;
   CanlaySession? canlay;
+  bool canlayFourColor = false;
   StreamSubscription<bool>? link;
   String name = '';
   Future<void> scan(void Function(ScreenDevice) found) async {
@@ -138,7 +139,7 @@ class InkFrame {
   Future<String> send(Uint8List planes, void Function(String) progress) async {
     final session = canlay;
     if (session != null) {
-      await session.sendPlanes(planes, progress);
+      await session.sendPlanes(planes, progress, fourColor: canlayFourColor);
       return '墨水屏已确认刷新';
     }
     final channel = transport;

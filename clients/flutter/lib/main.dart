@@ -295,7 +295,11 @@ class _DashboardState extends State<Dashboard> {
   }
 
   Widget deviceRow(ScreenDevice d) {
-    final c4 = d.name.startsWith('InkFrame-C4-');
+    final isInkFrame =
+        d.name.startsWith('InkFrame-C3-') || d.name.startsWith('InkFrame-C4-');
+    final c4 = isInkFrame
+        ? d.name.startsWith('InkFrame-C4-')
+        : panel.canlayFourColor;
     final c3 = !c4;
     final linked = active?.id == d.id;
     final level = d.rssi;
@@ -351,7 +355,7 @@ class _DashboardState extends State<Dashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    c3 ? 'InkFrame C3' : 'InkFrame C4',
+                    isInkFrame ? (c3 ? 'InkFrame C3' : 'InkFrame C4') : d.name,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -359,7 +363,7 @@ class _DashboardState extends State<Dashboard> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    d.name.split('-').last,
+                    isInkFrame ? d.name.split('-').last : 'Canlay907 BLE',
                     style: const TextStyle(
                       color: muted,
                       fontSize: 12,
@@ -368,17 +372,42 @@ class _DashboardState extends State<Dashboard> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '${c3 ? "三色" : "四色"}  ·  ${linked
-                        ? "已连接"
-                        : strength == "信号未知"
-                        ? strength
-                        : "$strength  $level dBm"}',
-                    style: TextStyle(
-                      color: linked ? green : muted,
-                      fontSize: 12,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '${c3 ? "三色" : "四色"}  ·  ${linked
+                              ? "已连接"
+                              : strength == "信号未知"
+                              ? strength
+                              : "$strength  $level dBm"}',
+                          style: TextStyle(
+                            color: linked ? green : muted,
+                            fontSize: 12,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (!isInkFrame) ...[
+                        const SizedBox(width: 8),
+                        InkWell(
+                          onTap: busy
+                              ? null
+                              : () => setState(
+                                    () => panel.canlayFourColor =
+                                        !panel.canlayFourColor,
+                                  ),
+                          child: Text(
+                            c4 ? '切为三色' : '切为四色',
+                            style: const TextStyle(
+                              color: accent,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),

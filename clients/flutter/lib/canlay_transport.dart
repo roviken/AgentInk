@@ -86,6 +86,25 @@ List<int> canlayMissingBlocks(Uint8List? bitmap, int totalBlocks) {
   return missing;
 }
 
+/// Packs two 400x300 1-bit B/R planes into 2-bit-per-pixel 4-color data
+/// (black=0, white=1, red=3) matching Canlay907 packE5_2bit.
+Uint8List packCanlayFourColor(Uint8List planes) {
+  if (planes.length != 30000) {
+    throw ArgumentError('Expected 30000 bytes (two 400 x 300 planes)');
+  }
+  final out = Uint8List(30000);
+  for (var i = 0; i < 120000; i++) {
+    final mask = 128 >> (i % 8);
+    final code = (planes[15000 + (i >> 3)] & mask) != 0
+        ? 3
+        : (planes[i >> 3] & mask) != 0
+        ? 0
+        : 1;
+    out[i >> 2] |= code << (6 - 2 * (i % 4));
+  }
+  return out;
+}
+
 enum CanlayMode { web, app }
 
 class CanlaySession {
@@ -173,11 +192,28 @@ class CanlaySession {
 
   Future<void> sendPlanes(
     Uint8List planes,
-    void Function(String) progress,
-  ) async {
+    void Function(String) progress, {
+    bool fourColor = false,
+  }) async {
     if (planes.length != 30000) {
       throw ArgumentError('Expected 30000 bytes (two 400 x 300 planes)');
     }
+    if (fourColor) {
+      final packed = packCanlayFourColor(planes);
+      if (mode == CanlayMode.web) {
+        await _writeWeb(Uint8List.fromList([0x01]), withResponse: true);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await _sendWebLayer(packed, 0x00, '四色图像', progress);
+        progress('墨水屏正在刷新…');
+        await _writeWeb(Uint8List.fromList([0x05]), withResponse: true);
+      } else if (mode == CanlayMode.app) {
+        await _sendApp(packed, progress, epdType: 0x04);
+      } else {
+        throw StateError('墨水屏尚未完成初始化');
+      }
+      return;
+    }
+
     // Invert black plane so 0=black, 1=white (matching SSD1683 / Canlay907).
     final bw = Uint8List(15000);
     for (var i = 0; i < 15000; i++) {
@@ -191,7 +227,7 @@ class CanlaySession {
       final combined = Uint8List(30000)
         ..setRange(0, 15000, bw)
         ..setRange(15000, 30000, red);
-      await _sendApp(combined, progress);
+      await _sendApp(combined, progress, epdType: 0x06);
     } else {
       throw StateError('墨水屏尚未完成初始化');
     }
@@ -294,9 +330,9 @@ class CanlaySession {
 
   Future<void> _sendApp(
     Uint8List data,
-    void Function(String) progress,
-  ) async {
-    const epdType = 0x06;
+    void Function(String) progress, {
+    int epdType = 0x06,
+  }) async {
     const epdIndex = 1;
     await UniversalBle.write(
       deviceId,
