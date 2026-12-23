@@ -15,4 +15,10 @@ plutil -extract NSBluetoothAlwaysUsageDescription raw "$app/Contents/Info.plist"
 grep -q UniversalBlePlugin macos/Flutter/GeneratedPluginRegistrant.swift
 codesign --verify --deep --strict "$app"
 ditto -c -k --sequesterRsrc --keepParent "$app" build/AgentInk-macOS.zip
-echo "已生成 $PWD/build/AgentInk-macOS.zip"
+rm -rf build/dmg_stage
+mkdir -p build/dmg_stage
+cp -R "$app" build/dmg_stage/
+ln -s /Applications build/dmg_stage/Applications
+hdiutil create -volname "AgentInk" -srcfolder build/dmg_stage -ov -format UDZO build/AgentInk-macOS.dmg
+rm -rf build/dmg_stage
+echo "已生成 $PWD/build/AgentInk-macOS.zip 和 $PWD/build/AgentInk-macOS.dmg"
