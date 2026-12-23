@@ -1,7 +1,7 @@
 name: AgentInk macOS
 on:
   push:
-    branches: [master]
+    branches: [master, feat/canlay-ble]
     paths:
       - 'clients/flutter/**'
       - '.github/workflows/flutter-macos.yml'
