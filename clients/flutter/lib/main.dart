@@ -295,7 +295,8 @@ class _DashboardState extends State<Dashboard> {
   }
 
   Widget deviceRow(ScreenDevice d) {
-    final c3 = d.name.startsWith('InkFrame-C3-');
+    final c4 = d.name.startsWith('InkFrame-C4-');
+    final c3 = !c4;
     final linked = active?.id == d.id;
     final level = d.rssi;
     final strength = level == null || level >= 0

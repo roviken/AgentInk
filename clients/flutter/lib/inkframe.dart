@@ -5,9 +5,18 @@ import 'dart:typed_data';
 import 'package:ble_protocol/ble_protocol.dart';
 import 'package:universal_ble/universal_ble.dart';
 
+import 'canlay_transport.dart';
 import 'real_ble_image_transport.dart';
 
 final _name = RegExp(r'^InkFrame-(C3|C4)-[0-9a-fA-F]{8}$');
+final _canlayName = RegExp(r'(epd|canlay|eink|nrf|ble_?epd)', caseSensitive: false);
+
+bool isSupportedDisplayDevice(BleDevice d) {
+  final n = (d.name ?? d.rawName ?? '').trim();
+  if (_name.hasMatch(n)) return true;
+  if (d.services.any(isCanlayServiceUuid)) return true;
+  return n.isNotEmpty && _canlayName.hasMatch(n);
+}
 
 // AgentInk uses set bits for both pigments. SSD1683 inverts black,
 // JD79668 packs four pixels per byte (black=0, white=1, red=3).
@@ -39,6 +48,7 @@ typedef ScreenDevice = ({String id, String name, int? rssi});
 
 class InkFrame {
   RealBleImageTransport? transport;
+  CanlaySession? canlay;
   StreamSubscription<bool>? link;
   String name = '';
   Future<void> scan(void Function(ScreenDevice) found) async {
@@ -52,9 +62,10 @@ class InkFrame {
       }
     }
     final sub = UniversalBle.scanStream.listen((d) {
-      final n = d.name ?? d.rawName ?? '';
-      if (_name.hasMatch(n)) {
-        found((id: d.deviceId, name: n, rssi: d.rssi));
+      if (isSupportedDisplayDevice(d)) {
+        final raw = (d.name ?? d.rawName ?? '').trim();
+        final label = raw.isNotEmpty ? raw : 'Canlay EPD (${d.deviceId})';
+        found((id: d.deviceId, name: label, rssi: d.rssi));
       }
     });
     try {
@@ -70,20 +81,38 @@ class InkFrame {
   }
 
   Future<void> connect(String id, String model, void Function() lost) async {
-    if (!_name.hasMatch(model)) throw FormatException('未知屏幕型号');
     await UniversalBle.connect(id);
-    final channel = RealBleImageTransport(id);
-    transport = channel;
     name = model;
+    if (_name.hasMatch(model)) {
+      final channel = RealBleImageTransport(id);
+      transport = channel;
+      link = UniversalBle.connectionStream(id).listen((up) {
+        if (!up && transport == channel) {
+          unawaited(close(disconnect: false));
+          lost();
+        }
+      });
+      try {
+        await channel.prepare();
+        if (transport != channel) throw StateError('蓝牙连接已断开');
+      } catch (_) {
+        await close();
+        rethrow;
+      }
+      return;
+    }
+
+    final session = CanlaySession(id);
+    canlay = session;
     link = UniversalBle.connectionStream(id).listen((up) {
-      if (!up && transport == channel) {
+      if (!up && canlay == session) {
         unawaited(close(disconnect: false));
         lost();
       }
     });
     try {
-      await channel.prepare();
-      if (transport != channel) throw StateError('蓝牙连接已断开');
+      await session.prepare();
+      if (canlay != session) throw StateError('蓝牙连接已断开');
     } catch (_) {
       await close();
       rethrow;
@@ -92,17 +121,26 @@ class InkFrame {
 
   Future<void> close({bool disconnect = true}) async {
     final channel = transport;
+    final session = canlay;
     transport = null;
+    canlay = null;
     final subscription = link;
     link = null;
     await subscription?.cancel();
     await channel?.dispose();
-    if (disconnect && channel != null) {
-      await UniversalBle.disconnect(channel.deviceId);
+    await session?.dispose();
+    final activeId = channel?.deviceId ?? session?.deviceId;
+    if (disconnect && activeId != null) {
+      await UniversalBle.disconnect(activeId);
     }
   }
 
   Future<String> send(Uint8List planes, void Function(String) progress) async {
+    final session = canlay;
+    if (session != null) {
+      await session.sendPlanes(planes, progress);
+      return '墨水屏已确认刷新';
+    }
     final channel = transport;
     if (channel == null) throw StateError('请重新连接墨水屏');
     final c3 = name.startsWith('InkFrame-C3-');

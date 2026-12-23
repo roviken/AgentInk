@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:agentink/canlay_transport.dart';
 import 'package:agentink/inkframe.dart';
 import 'package:ble_protocol/ble_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,4 +40,31 @@ void main() {
       },
     );
   }
+  test('Canlay907 CRC16, Web block packet, APP info, and bitmap', () {
+    final payload = Uint8List.fromList([1, 2, 3, 4]);
+    final crc = canlayCrc16(payload);
+    final block0 = canlayWebBlockPacket(
+      blockId: 0,
+      totalBlocks: 10,
+      layer: 0x0F,
+      payload: payload,
+    );
+    expect(block0[0], 0x31);
+    expect(block0[5], 0x0F);
+    expect(block0[10], crc & 0xFF);
+    expect(block0[11], (crc >> 8) & 0xFF);
+
+    final block1 = canlayWebBlockPacket(
+      blockId: 1,
+      totalBlocks: 10,
+      layer: 0x00,
+      payload: payload,
+    );
+    expect(block1[5], 0xF0);
+
+    final info = canlayAppPicInfoPacket(30000);
+    expect(info, [0x01, 0x00, 0x30, 0x75, 0x00, 0x00]);
+
+    expect(canlayMissingBlocks(Uint8List.fromList([0x05]), 4), [1, 3]);
+  });
 }
